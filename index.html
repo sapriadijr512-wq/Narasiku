@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suara Narasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f1ea; --panel:#fffdf9; --ink:#1f1a17; --muted:#6f645b; --line:#e6dccf;
+    --accent:#c2410c; --accent-ink:#fff; --soft:#fbeee4; --ok:#15803d; --err:#b91c1c;
+    --pria:#1d4ed8; --wanita:#be185d; --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14110f; --panel:#1d1916; --ink:#f3ebe2; --muted:#a8998b; --line:#342c26;
+      --accent:#fb923c; --accent-ink:#1a0f07; --soft:#2a1f18; --pria:#93b4ff; --wanita:#f9a8d4;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14110f; --panel:#1d1916; --ink:#f3ebe2; --muted:#a8998b; --line:#342c26;
+    --accent:#fb923c; --accent-ink:#1a0f07; --soft:#2a1f18; --pria:#93b4ff; --wanita:#f9a8d4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 16px 64px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+  h1{font-family:Fraunces,Georgia,serif;font-size:clamp(28px,5vw,40px);margin:0;letter-spacing:-.02em}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);margin:4px 0 0;font-size:15px}
+  .theme-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px}
+  .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+  @media (max-width:800px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .t{display:block;font-weight:600;font-size:14px;margin:0 0 8px}
+  .field{margin-bottom:18px}
+  select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+  select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  textarea{min-height:360px;resize:vertical;font-size:16px;line-height:1.65}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}
+  .meta .tools{display:flex;gap:8px}
+  .ghost{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+  .gender{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .gender button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px;font:inherit;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .gender button small{font-weight:400;color:var(--muted);font-size:12px}
+  .gender button[aria-pressed="true"][data-g="pria"]{border-color:var(--pria);background:color-mix(in srgb,var(--pria) 10%,var(--bg))}
+  .gender button[aria-pressed="true"][data-g="wanita"]{border-color:var(--wanita);background:color-mix(in srgb,var(--wanita) 10%,var(--bg))}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .primary{width:100%;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:16px;border-radius:14px;padding:14px;cursor:pointer}
+  .primary:disabled{opacity:.55;cursor:not-allowed}
+  .progress{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:14px 0 6px}
+  .bar{height:100%;width:0;background:var(--accent);transition:width .3s}
+  .status{font-size:13px;color:var(--muted);min-height:20px}
+  .status.err{color:var(--err)} .status.ok{color:var(--ok)}
+  .output{margin-top:16px;display:none}
+  .output.show{display:block}
+  audio{width:100%;margin-bottom:12px}
+  .dl{display:grid;grid-template-columns:1fr auto;gap:10px}
+  .dl .primary{background:var(--ok);color:#fff}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Suara <span>Narasi</span></h1>
+      <p class="sub">Ubah teks jadi suara alami — pilih karakter, tipe suara, dan emosinya.</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">☾ Tema</button>
+  </header>
+
+  <div class="grid">
+    <!-- KIRI: NARASI -->
+    <section class="card">
+      <label class="t" for="text">Narasi</label>
+      <textarea id="text" placeholder="Tulis atau tempel narasi Anda di sini… Tidak ada batas jumlah karakter."></textarea>
+      <div class="meta">
+        <span id="count">0 karakter · 0 kata · ±0 dtk</span>
+        <span class="tools">
+          <input type="file" id="fileIn" accept=".txt,text/plain" hidden>
+          <button class="ghost" type="button" id="loadBtn">📄 Buka .txt</button>
+          <button class="ghost" type="button" id="clearBtn">Hapus</button>
+        </span>
+      </div>
+    </section>
+
+    <!-- KANAN: PENGATURAN -->
+    <section class="card">
+      <div class="field">
+        <label class="t" for="language">Bahasa</label>
+        <select id="language"></select>
+      </div>
+
+      <div class="field">
+        <span class="t">Karakter suara</span>
+        <div class="gender" role="group" aria-label="Karakter suara">
+          <button type="button" data-g="pria" aria-pressed="false">👨 Pria<small>Suara laki-laki</small></button>
+          <button type="button" data-g="wanita" aria-pressed="true">👩 Wanita<small>Suara perempuan</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="t" for="vtype">Tipe suara</label>
+        <select id="vtype"></select>
+        <div class="hint" id="vtypeHint">Pilihan menyesuaikan jenis kelamin.</div>
+      </div>
+
+      <div class="field">
+        <span class="t">Emosi / vibe</span>
+        <div class="chips" id="emotions" role="group" aria-label="Emosi"></div>
+      </div>
+
+      <div class="field">
+        <label class="t" for="speed">Kecepatan</label>
+        <input type="range" id="speed" min="-40" max="40" step="5" value="0">
+        <div class="row"><span>Lambat</span><span id="speedVal">Normal</span><span>Cepat</span></div>
+      </div>
+
+      <button class="primary" id="goBtn" type="button">🔊 Buat Suara</button>
+      <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+      <div class="status" id="status" role="status">Siap.</div>
+
+      <div class="output" id="output">
+        <audio id="player" controls preload="auto"></audio>
+        <div class="dl">
+          <button class="primary" id="dlBtn" type="button">⬇️ Unduh MP3</button>
+          <button class="ghost" id="shareBtn" type="button" title="Bagikan / simpan ke aplikasi lain">↗ Bagikan</button>
+        </div>
+        <p class="note">Di HP Android, file tersimpan di penyimpanan internal: <b>Internal › Download</b>. Di komputer, Anda bisa memilih folder simpan.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let OPTS = null, gender = "wanita", emotion = "netral", jobId = null, audioBlob = null, fileName = "narasi.mp3";
+
+/* ---------- Tema ---------- */
+$("#themeBtn").onclick = () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("tts-theme", r.dataset.theme); } catch(e){}
+};
+try { const t = localStorage.getItem("tts-theme"); if (t) document.documentElement.dataset.theme = t; } catch(e){}
+
+/* ---------- Muat pilihan dari server ---------- */
+async function init(){
+  OPTS = await (await fetch("/api/options")).json();
+  const lang = $("#language");
+  for (const [code, label] of Object.entries(OPTS.languages)) lang.add(new Option(label, code, code === "id-ID", code === "id-ID"));
+  const box = $("#emotions");
+  for (const [k, label] of Object.entries(OPTS.emotions)){
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.dataset.e = k; b.setAttribute("aria-pressed", k === emotion);
+    b.onclick = () => { emotion = k; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); };
+    box.appendChild(b);
+  }
+  fillVoiceTypes();
+}
+function fillVoiceTypes(){
+  const sel = $("#vtype"); sel.innerHTML = "";
+  for (const [k, label] of Object.entries(OPTS.voice_types[gender])) sel.add(new Option(label, k, k === "normal", k === "normal"));
+  $("#vtypeHint").textContent = gender === "pria" ? "Tipe suara khusus pria." : "Tipe suara khusus wanita.";
+}
+document.querySelectorAll(".gender button").forEach(b => b.onclick = () => {
+  gender = b.dataset.g;
+  document.querySelectorAll(".gender button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  fillVoiceTypes();
+});
+
+/* ---------- Penghitung ---------- */
+const text = $("#text");
+function updateCount(){
+  const v = text.value, words = (v.trim().match(/\S+/g) || []).length;
+  const secs = Math.round(words / 2.3);
+  const dur = secs >= 60 ? `${Math.floor(secs/60)} mnt ${secs%60} dtk` : `${secs} dtk`;
+  $("#count").textContent = `${v.length.toLocaleString("id-ID")} karakter · ${words.toLocaleString("id-ID")} kata · ±${dur}`;
+}
+text.addEventListener("input", updateCount);
+$("#clearBtn").onclick = () => { text.value = ""; updateCount(); text.focus(); };
+$("#loadBtn").onclick = () => $("#fileIn").click();
+$("#fileIn").onchange = async e => { const f = e.target.files[0]; if (f){ text.value = await f.text(); updateCount(); } };
+
+const speed = $("#speed");
+speed.oninput = () => { const v = +speed.value; $("#speedVal").textContent = v === 0 ? "Normal" : (v > 0 ? "+" : "") + v + "%"; };
+
+/* ---------- Buat suara ---------- */
+function setStatus(msg, cls=""){ const s = $("#status"); s.textContent = msg; s.className = "status " + cls; }
+
+$("#goBtn").onclick = async () => {
+  if (!text.value.trim()) { setStatus("Narasi masih kosong.", "err"); text.focus(); return; }
+  $("#goBtn").disabled = true; $("#output").classList.remove("show"); $("#bar").style.width = "0";
+  setStatus("Menyiapkan narasi…");
+  try{
+    const res = await fetch("/api/tts", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ text: text.value, language: $("#language").value, gender,
+        voice_type: $("#vtype").value, emotion, speed: +speed.value })});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Gagal memulai.");
+    jobId = data.job_id;
+    await poll();
+  }catch(err){ setStatus(err.message, "err"); }
+  $("#goBtn").disabled = false;
+};
+
+async function poll(){
+  while (true){
+    const p = await (await fetch(`/api/progress/${jobId}`)).json();
+    const pct = p.total ? Math.round(p.done / p.total * 100) : 0;
+    $("#bar").style.width = pct + "%";
+    if (p.status === "gagal") throw new Error(p.error || "Gagal membuat suara.");
+    if (p.status === "selesai"){
+      fileName = p.filename; $("#bar").style.width = "100%";
+      audioBlob = await (await fetch(`/api/audio/${jobId}`)).blob();
+      $("#player").src = URL.createObjectURL(audioBlob);
+      $("#output").classList.add("show");
+      setStatus(`Selesai ✓ — ${fileName}`, "ok");
+      return;
+    }
+    setStatus(`Membuat suara… bagian ${p.done} dari ${p.total} (${pct}%)`);
+    await new Promise(r => setTimeout(r, 700));
+  }
+}
+
+/* ---------- Unduh MP3 ke penyimpanan ---------- */
+$("#dlBtn").onclick = async () => {
+  if (!audioBlob) return;
+  // Komputer (Chrome/Edge): pilih folder simpan sendiri
+  if (window.showSaveFilePicker && !/Android|iPhone|iPad/i.test(navigator.userAgent)){
+    try{
+      const h = await showSaveFilePicker({ suggestedName: fileName,
+        types: [{ description: "Audio MP3", accept: { "audio/mpeg": [".mp3"] } }] });
+      const w = await h.createWritable(); await w.write(audioBlob); await w.close();
+      setStatus("Tersimpan ✓ " + fileName, "ok"); return;
+    }catch(e){ if (e.name === "AbortError") return; }
+  }
+  // HP Android & browser lain: unduhan langsung → Internal storage / Download
+  const a = document.createElement("a");
+  a.href = `/api/audio/${jobId}?download=1`; a.download = fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setStatus("Mengunduh ke folder Download… " + fileName, "ok");
+};
+
+$("#shareBtn").onclick = async () => {
+  const file = new File([audioBlob], fileName, { type: "audio/mpeg" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: fileName }); } catch(e){}
+  } else setStatus("Browser ini belum mendukung berbagi file — gunakan tombol Unduh MP3.", "err");
+};
+
+init(); updateCount();
+</script>
+</body>
+</html>
